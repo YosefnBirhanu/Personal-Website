@@ -1,0 +1,934 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="yosef-portfolio"
+ZIP="$ROOT.zip"
+IMG_SRC="${1:-}"
+
+echo "Creating $ROOT ..."
+rm -rf "$ROOT" "$ZIP"
+mkdir -p "$ROOT/public" "$ROOT/src/components"
+
+# package.json
+cat > "$ROOT/package.json" <<'EOF'
+{
+  "name": "yosef-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --open"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-icons": "^4.12.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.7",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.7",
+    "vite": "^5.3.1"
+  }
+}
+EOF
+
+# tailwind.config.cjs
+cat > "$ROOT/tailwind.config.cjs" <<'EOF'
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          50: "#eff6ff",
+          100: "#dbeafe",
+          200: "#bfdbfe",
+          300: "#93c5fd",
+          400: "#60a5fa",
+          500: "#3b82f6",
+          600: "#2563eb",
+          700: "#1d4ed8",
+          800: "#1e40af",
+          900: "#1e3a8a"
+        },
+        accent: "#06b6d4"
+      },
+      boxShadow: {
+        soft: "0 10px 30px rgba(0,0,0,0.06)"
+      },
+      keyframes: {
+        "fade-in-up": {
+          "0%": { opacity: 0, transform: "translateY(12px)" },
+          "100%": { opacity: 1, transform: "translateY(0)" }
+        },
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-6px)" }
+        }
+      },
+      animation: {
+        "fade-in-up": "fade-in-up .6s ease-out both",
+        float: "float 6s ease-in-out infinite"
+      }
+    }
+  },
+  plugins: [require("@tailwindcss/forms")]
+};
+EOF
+
+# postcss.config.cjs
+cat > "$ROOT/postcss.config.cjs" <<'EOF'
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {}
+  }
+};
+EOF
+
+# index.html
+cat > "$ROOT/index.html" <<'EOF'
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Yosef Birhanu | ROI‑Driven Digital Marketer — Google Ads & Meta</title>
+    <meta
+      name="description"
+      content="ROI‑driven PPC marketer specializing in Google Ads & Meta campaigns for eCommerce and Lead Gen. GA4, GTM (web/server), Enhanced Conversions, Meta CAPI, Consent Mode v2, and full‑funnel measurement."
+    />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2750%27 fill=%27%232563eb%27/%3E%3Ctext x=%2750%27 y=%2757%27 font-size=%2755%27 text-anchor=%27middle%27 fill=%27white%27%3EYB%3C/text%3E%3C/svg%3E" />
+    <meta property="og:title" content="Yosef Birhanu — Google Ads & Meta Campaigns" />
+    <meta property="og:description" content="Performance-focused PPC + tracking. eCommerce & Lead Gen." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/yosef.jpg" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+EOF
+
+# src/index.css
+mkdir -p "$ROOT/src"
+cat > "$ROOT/src/index.css" <<'EOF'
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+@layer base {
+  body {
+    @apply bg-white text-gray-800 antialiased;
+  }
+  section {
+    @apply scroll-mt-24;
+  }
+}
+
+@layer components {
+  .container-base {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+}
+EOF
+
+# src/main.jsx
+cat > "$ROOT/src/main.jsx" <<'EOF'
+import React from "react";
+import { createRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App.jsx";
+
+createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+EOF
+
+# src/App.jsx
+cat > "$ROOT/src/App.jsx" <<'EOF'
+import React from "react";
+import Navbar from "./components/Navbar.jsx";
+import Hero from "./components/Hero.jsx";
+import About from "./components/About.jsx";
+import Services from "./components/Services.jsx";
+import Portfolio from "./components/Portfolio.jsx";
+import Testimonials from "./components/Testimonials.jsx";
+import Contact from "./components/Contact.jsx";
+import Footer from "./components/Footer.jsx";
+
+export default function App() {
+  return (
+    <>
+      <Navbar />
+      <main>
+        <Hero />
+        <About />
+        <Services />
+        <Portfolio />
+        <Testimonials />
+        <Contact />
+      </main>
+      <Footer />
+    </>
+  );
+}
+EOF
+
+# src/components/Navbar.jsx
+cat > "$ROOT/src/components/Navbar.jsx" <<'EOF'
+import React, { useState } from "react";
+import { HiOutlineMenu, HiOutlineX } from "react-icons/hi";
+import { SiUpwork } from "react-icons/si";
+
+const links = [
+  { href: "#about", label: "About" },
+  { href: "#services", label: "Services" },
+  { href: "#portfolio", label: "Portfolio" },
+  { href: "#testimonials", label: "Testimonials" },
+  { href: "#contact", label: "Contact" }
+];
+
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  const upworkUrl = "https://www.upwork.com/freelancers/~01a04a21f3400a2f30";
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/80 backdrop-blur">
+      <nav className="container-base flex items-center justify-between py-4">
+        <a href="#" className="flex items-center gap-2" aria-label="Home">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-white font-semibold">
+            YB
+          </span>
+          <span className="text-lg font-semibold tracking-tight">
+            Yosef Birhanu
+          </span>
+        </a>
+
+        <div className="hidden md:flex items-center gap-8">
+          <ul className="flex items-center gap-6">
+            {links.map((l) => (
+              <li key={l.href}>
+                <a
+                  href={l.href}
+                  className="text-sm font-medium text-gray-700 hover:text-primary-700 transition-colors"
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a
+            href={upworkUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-md bg-primary-600 px-4 py-2 text-sm font-semibold text-white shadow-soft hover:bg-primary-700 transition-colors"
+          >
+            <SiUpwork className="text-white" />
+            Hire on Upwork
+          </a>
+        </div>
+
+        <button
+          className="md:hidden inline-flex items-center justify-center rounded-md p-2 text-gray-700 hover:bg-gray-100"
+          onClick={() => setOpen((s) => !s)}
+          aria-label="Toggle menu"
+          aria-expanded={open}
+        >
+          {open ? <HiOutlineX size={22} /> : <HiOutlineMenu size={22} />}
+        </button>
+      </nav>
+
+      {open && (
+        <div className="md:hidden border-t border-gray-100 bg-white">
+          <ul className="container-base py-3 space-y-2">
+            {links.map((l) => (
+              <li key={l.href}>
+                <a
+                  href={l.href}
+                  className="block rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  onClick={() => setOpen(false)}
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
+            <li className="pt-2">
+              <a
+                href={upworkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-md bg-primary-600 px-4 py-2 text-sm font-semibold text-white shadow-soft hover:bg-primary-700 transition-colors"
+                onClick={() => setOpen(false)}
+              >
+                <SiUpwork className="text-white" />
+                Hire on Upwork
+              </a>
+            </li>
+          </ul>
+        </div>
+      )}
+    </header>
+  );
+}
+EOF
+
+# src/components/Hero.jsx
+cat > "$ROOT/src/components/Hero.jsx" <<'EOF'
+import React from "react";
+import { SiGoogleads, SiMeta, SiGoogleanalytics } from "react-icons/si";
+import { FaMapMarkerAlt } from "react-icons/fa";
+
+export default function Hero() {
+  const upworkUrl = "https://www.upwork.com/freelancers/~01a04a21f3400a2f30";
+
+  return (
+    <section id="hero" className="relative overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-32 right-[-20%] h-[500px] w-[500px] rounded-full bg-primary-200 blur-3xl opacity-40" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 left-[-10%] h-[500px] w-[500px] rounded-full bg-accent blur-3xl opacity-30" />
+
+      <div className="container-base relative py-20 sm:py-24">
+        <div className="grid items-center gap-10 md:grid-cols-2">
+          <div className="animate-fade-in-up">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary-200 bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700">
+              ROI‑Driven Digital Marketer — Google Ads & Meta
+            </div>
+
+            <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl lg:text-5xl">
+              Profit‑focused PPC + clean tracking for eCommerce and Lead Gen
+            </h1>
+
+            <p className="mt-4 max-w-2xl text-base text-gray-700 sm:text-lg">
+              I build profitable ad engines with clean data, smart bidding, and systematic creative/testing.
+              Experienced in GA4, GTM (web/server), Enhanced Conversions, Meta CAPI, Consent Mode v2, and
+              full‑funnel measurement. Bilingual in English & Amharic.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href={upworkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-md bg-primary-600 px-5 py-3 text-sm font-semibold text-white shadow-soft hover:bg-primary-700"
+              >
+                Hire me on Upwork
+              </a>
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+              >
+                Free strategy chat
+              </a>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-gray-600">
+              <span className="inline-flex items-center gap-2 rounded-full bg-gray-50 px-3 py-1">
+                <SiGoogleads className="text-primary-600" />
+                Google Ads
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full bg-gray-50 px-3 py-1">
+                <SiMeta className="text-blue-700" />
+                Meta Ads
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full bg-gray-50 px-3 py-1">
+                <SiGoogleanalytics className="text-amber-600" />
+                GA4 + GTM
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full bg-gray-50 px-3 py-1">
+                <FaMapMarkerAlt className="text-rose-500" />
+                Addis Ababa • Remote worldwide
+              </span>
+            </div>
+          </div>
+
+          <div className="relative order-first md:order-last">
+            <div className="mx-auto h-64 w-64 sm:h-80 sm:w-80 rounded-2xl overflow-hidden shadow-soft ring-4 ring-white">
+              <img
+                src="/yosef.jpg"
+                alt="Professional headshot"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+EOF
+
+# src/components/About.jsx
+cat > "$ROOT/src/components/About.jsx" <<'EOF'
+import React from "react";
+import { HiCheckCircle } from "react-icons/hi";
+
+export default function About() {
+  return (
+    <section id="about" className="py-16 sm:py-20">
+      <div className="container-base">
+        <div className="grid gap-10 md:grid-cols-2 md:items-center">
+          <div className="animate-fade-in-up">
+            <h2 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+              About me
+            </h2>
+            <p className="mt-4 text-gray-700 leading-relaxed">
+              I’m <strong>Yosef Birhanu</strong>, a performance‑focused digital marketer with an
+              engineering background. I specialize in <em>Google Ads</em> and <em>Meta</em> campaigns
+              for eCommerce and Lead Gen—paired with robust tracking so decisions are made on clean data.
+            </p>
+            <p className="mt-3 text-gray-700 leading-relaxed">
+              I architect GA4 + GTM (web/server) setups, implement Enhanced Conversions and Meta CAPI,
+              optimize feeds in GMC, and run structured testing across hooks, angles, and creatives.
+              Clear documentation, measurable outcomes, and responsive communication are my default.
+            </p>
+
+            <ul className="mt-6 space-y-3">
+              {[
+                "End‑to‑end tracking & measurement plans",
+                "Value‑based bidding via Offline Conversion Import",
+                "eCommerce feeds: disapprovals → clean, optimized catalogs",
+                "Systematic testing: hooks × angles × creatives",
+                "Bilingual: English & Amharic"
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-3">
+                  <HiCheckCircle className="mt-0.5 text-primary-600" size={20} />
+                  <span className="text-gray-700">{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-6 flex flex-wrap gap-2 text-xs">
+              <span className="rounded-full bg-gray-100 px-3 py-1 font-medium text-gray-700">Google Ads Search — Skillshop</span>
+              <span className="rounded-full bg-gray-100 px-3 py-1 font-medium text-gray-700">Meta Certified DMA — Blueprint</span>
+              <span className="rounded-full bg-gray-100 px-3 py-1 font-medium text-gray-700">HubSpot Content Marketing</span>
+              <span className="rounded-full bg-gray-100 px-3 py-1 font-medium text-gray-700">MSc, Communication Systems Eng.</span>
+            </div>
+          </div>
+
+          <div className="relative">
+            <div className="aspect-[4/3] w-full rounded-2xl bg-gray-100 shadow-soft p-6">
+              <h3 className="text-sm font-semibold text-gray-800">Core tools</h3>
+              <ul className="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-700">
+                {[
+                  "Google Ads Editor",
+                  "Meta Business Manager",
+                  "GA4 + GTM (web/server)",
+                  "Google Merchant Center",
+                  "DataFeedWatch/FeedArmy",
+                  "Looker Studio",
+                  "Shopify / WooCommerce",
+                  "Zapier / Make",
+                  "HubSpot / Pipedrive",
+                  "Google Sheets/Excel",
+                  "CallRail",
+                  "Canva"
+                ].map((t) => (
+                  <li key={t} className="rounded-md bg-white px-2 py-1 shadow-sm">{t}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+EOF
+
+# src/components/Services.jsx
+cat > "$ROOT/src/components/Services.jsx" <<'EOF'
+import React from "react";
+import { MdCampaign, MdTrendingUp } from "react-icons/md";
+import { SiGoogleads, SiMeta } from "react-icons/si";
+import { TbDatabaseImport, TbReportAnalytics, TbBrandYoutube } from "react-icons/tb";
+import { BsShop } from "react-icons/bs";
+
+const services = [
+  {
+    title: "Google Ads",
+    desc: "PMax, Search (broad + negatives), Shopping, DSA, YouTube; account builds, restructures, and ongoing optimization.",
+    icon: SiGoogleads
+  },
+  {
+    title: "Meta Ads",
+    desc: "Advantage+ Shopping, DPA, retargeting; creative briefs, audience structure, and clean naming conventions.",
+    icon: SiMeta
+  },
+  {
+    title: "Tracking & Analytics",
+    desc: "GA4 + GTM (web/server), Enhanced Conversions, Meta CAPI, Consent Mode v2; QA in DebugView/Test Events.",
+    icon: TbReportAnalytics
+  },
+  {
+    title: "Offline Conversion Import",
+    desc: "HubSpot/CRM + CallRail → Google Ads/Meta for value‑based bidding and better lead quality signals.",
+    icon: TbDatabaseImport
+  },
+  {
+    title: "eCommerce & Feeds",
+    desc: "GMC setup, disapproval fixes, attributes/product types, brand exclusions; Shopify/WooCommerce.",
+    icon: BsShop
+  },
+  {
+    title: "Lead Gen Stack",
+    desc: "Landing pages/Instant Forms, CRM integration, Zapier/Make automations, email/SMS nurture alignment.",
+    icon: MdCampaign
+  },
+  {
+    title: "Strategy & CRO",
+    desc: "Offer/ICP, hook/angle matrices, A/B testing, LP audits & wireframes, KPI scorecards.",
+    icon: MdTrendingUp
+  },
+  {
+    title: "YouTube & Demand Gen",
+    desc: "Mid‑funnel programs with retargeting, creative scripts, and brand‑safety controls.",
+    icon: TbBrandYoutube
+  }
+];
+
+export default function Services() {
+  return (
+    <section id="services" className="py-16 sm:py-20 bg-gray-50">
+      <div className="container-base">
+        <div className="mb-10 text-center">
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Services</h2>
+          <p className="mt-2 text-gray-600">PPC + measurement that compounds over time.</p>
+        </div>
+
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {services.map(({ title, desc, icon: Icon }, idx) => (
+            <div
+              key={title}
+              className="group rounded-xl border border-gray-200 bg-white p-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lg animate-fade-in-up"
+              style={{ animationDelay: `${idx * 60}ms` }}
+            >
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary-50 text-primary-700">
+                  <Icon size={20} />
+                </span>
+                <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+              </div>
+              <p className="mt-3 text-sm text-gray-700">{desc}</p>
+              <div className="mt-4">
+                <span className="text-xs font-medium text-primary-700 opacity-0 transition group-hover:opacity-100">
+                  Learn more →
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+EOF
+
+# src/components/Portfolio.jsx
+cat > "$ROOT/src/components/Portfolio.jsx" <<'EOF'
+import React from "react";
+import { FaQuoteLeft } from "react-icons/fa";
+
+const projects = [
+  {
+    title: "eCommerce: PMax + Shopping with feed optimization",
+    tag: "Google Ads • eCommerce",
+    desc: "Built PMax + Shopping, fixed GMC disapprovals, improved product attributes, and implemented Enhanced Conversions.",
+    impact: ["Stable CPCs", "Better product coverage", "Cleaner ROAS view"],
+    feedback:
+      "Structured approach to feeds and measurement. Clear weekly updates and priorities.",
+    rating: 5,
+    link: "#",
+    image:
+      "https://images.unsplash.com/photo-1518169020766-395a0f76a3d7?q=80&w=1200&auto=format&fit=crop"
+  },
+  {
+    title: "Lead Gen: Broad match + CRM Offline Conversion Import",
+    tag: "Google Ads • Lead Gen",
+    desc: "Broad + negatives strategy with value‑based signals from HubSpot/CallRail to improve lead quality.",
+    impact: ["Higher SQL/MQL ratio", "Lower wasted spend", "Stronger bidding signals"],
+    feedback:
+      "Lead quality improved after OCI. Reporting and QA were excellent.",
+    rating: 5,
+    link: "#",
+    image:
+      "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?q=80&w=1200&auto=format&fit=crop"
+  },
+  {
+    title: "Tracking upgrade: GA4 + sGTM + Consent Mode v2",
+    tag: "Analytics",
+    desc: "Implemented GA4 with server‑side GTM, Enhanced Conversions, Meta CAPI, and consent‑aware tagging.",
+    impact: ["Clean, deduplicated events", "Resilient tracking", "Trustworthy reports"],
+    feedback: "Rock‑solid tracking. We finally trust our numbers.",
+    rating: 5,
+    link: "#",
+    image:
+      "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=1200&auto=format&fit=crop"
+  },
+  {
+    title: "Mid‑funnel lift: YouTube + Demand Gen with retargeting",
+    tag: "YouTube • Demand Gen",
+    desc: "Launched YouTube and Demand Gen with brand‑safe placements and creative scripts; sequenced remarketing.",
+    impact: ["Increased assisted conversions", "Better brand search volume", "Warmer retargeting pools"],
+    feedback: "Thoughtful creative guidance and transparent testing.",
+    rating: 5,
+    link: "#",
+    image:
+      "https://images.unsplash.com/photo-1557800636-894a64c1696f?q=80&w=1200&auto=format&fit=crop"
+  }
+];
+
+export default function Portfolio() {
+  return (
+    <section id="portfolio" className="py-16 sm:py-20">
+      <div className="container-base">
+        <div className="mb-10 text-center">
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Portfolio & case studies</h2>
+          <p className="mt-2 text-gray-600">Representative projects aligned with your goals.</p>
+        </div>
+
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {projects.map((p, idx) => (
+            <article
+              key={p.title}
+              className="group overflow-hidden rounded-xl border border-gray-200 bg-white shadow-soft animate-fade-in-up"
+              style={{ animationDelay: `${idx * 90}ms` }}
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-gray-100">
+                <img
+                  src={p.image}
+                  alt={p.title}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                />
+                <span className="absolute left-3 top-3 rounded-md bg-white/90 px-2 py-1 text-xs font-semibold text-gray-800 shadow">
+                  {p.tag}
+                </span>
+              </div>
+              <div className="p-5">
+                <h3 className="text-lg font-semibold text-gray-900">{p.title}</h3>
+                <p className="mt-2 text-sm text-gray-700">{p.desc}</p>
+                <ul className="mt-3 flex flex-wrap gap-2 text-xs text-gray-600">
+                  {p.impact.map((i) => (
+                    <li key={i} className="rounded-full bg-gray-50 px-2.5 py-1">
+                      {i}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-4 flex items-start gap-2 rounded-lg bg-gray-50 p-3">
+                  <FaQuoteLeft className="mt-0.5 text-primary-600" />
+                  <div className="text-sm text-gray-700">
+                    <p>“{p.feedback}”</p>
+                    <div className="mt-1 text-amber-500" aria-label={`${p.rating} star rating`}>
+                      {"★".repeat(p.rating)}{" "}
+                      <span className="text-gray-400">{"★".repeat(5 - p.rating)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4">
+                  <a
+                    href={p.link}
+                    className="text-sm font-semibold text-primary-700 hover:text-primary-800"
+                  >
+                    View case study →
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <p className="mt-8 text-xs text-gray-500 text-center">
+          Tip: Replace with your own client examples and add real quotes pulled from your Upwork reviews.
+        </p>
+      </div>
+    </section>
+  );
+}
+EOF
+
+# src/components/Testimonials.jsx
+cat > "$ROOT/src/components/Testimonials.jsx" <<'EOF'
+import React from "react";
+
+const quotes = [
+  {
+    name: "Upwork Client",
+    role: "eCommerce Founder",
+    text:
+      "Structured PPC and tracking. Transparent updates and reliable delivery.",
+    rating: 5
+  },
+  {
+    name: "Upwork Client",
+    role: "B2B Services",
+    text:
+      "Lead quality improved after Offline Conversion Import. Reporting was clear and actionable.",
+    rating: 5
+  },
+  {
+    name: "Upwork Client",
+    role: "D2C Brand",
+    text:
+      "Great creative briefs and campaign hygiene. Would work together again.",
+    rating: 5
+  }
+];
+
+export default function Testimonials() {
+  return (
+    <section id="testimonials" className="py-16 sm:py-20 bg-gray-50">
+      <div className="container-base">
+        <div className="mb-10 text-center">
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">What clients say</h2>
+          <p className="mt-2 text-gray-600">Add quotes from your Upwork reviews here.</p>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-3">
+          {quotes.map((q, idx) => (
+            <figure
+              key={q.name + idx}
+              className="rounded-xl border border-gray-200 bg-white p-6 shadow-soft animate-fade-in-up"
+              style={{ animationDelay: `${idx * 90}ms` }}
+            >
+              <blockquote className="text-gray-800">“{q.text}”</blockquote>
+              <figcaption className="mt-4 flex items-center justify-between">
+                <div>
+                  <div className="text-sm font-semibold text-gray-900">{q.name}</div>
+                  <div className="text-xs text-gray-600">{q.role}</div>
+                </div>
+                <div className="text-amber-500" aria-label={`${q.rating} star rating`}>
+                  {"★".repeat(q.rating)}
+                  <span className="text-gray-300">{"★".repeat(5 - q.rating)}</span>
+                </div>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+EOF
+
+# src/components/Contact.jsx
+cat > "$ROOT/src/components/Contact.jsx" <<'EOF'
+import React from "react";
+import { SiUpwork, SiLinkedin } from "react-icons/si";
+import { MdEmail, MdPhone, MdPlace, MdSchedule } from "react-icons/md";
+
+export default function Contact() {
+  const upworkUrl = "https://www.upwork.com/freelancers/~01a04a21f3400a2f30";
+  const linkedinUrl = "https://www.linkedin.com/in/yosef-birhanu-47239b199";
+  const email = "jossybirhanu608@gmail.com";
+  const phone = "+251921889071";
+  const location = "Addis Ababa, Ethiopia";
+
+  // Option A: Formspree (replace with your form ID)
+  const formAction = "https://formspree.io/f/yourid"; // replace with your endpoint
+
+  return (
+    <section id="contact" className="py-16 sm:py-20">
+      <div className="container-base">
+        <div className="mb-10 text-center">
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Get in touch</h2>
+          <p className="mt-2 text-gray-600">
+            Tell me about your goals—I'll reply within 24 hours.
+          </p>
+        </div>
+
+        <div className="grid gap-10 md:grid-cols-2">
+          <form
+            action={formAction}
+            method="POST"
+            className="rounded-xl border border-gray-200 bg-white p-6 shadow-soft"
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-1">
+                <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+                  Name
+                </label>
+                <input
+                  required
+                  type="text"
+                  id="name"
+                  name="name"
+                  className="mt-1 block w-full rounded-md border-gray-300 focus:border-primary-600 focus:ring-primary-600"
+                  placeholder="Jane Doe"
+                />
+              </div>
+              <div className="sm:col-span-1">
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                  Email
+                </label>
+                <input
+                  required
+                  type="email"
+                  id="email"
+                  name="email"
+                  className="mt-1 block w-full rounded-md border-gray-300 focus:border-primary-600 focus:ring-primary-600"
+                  placeholder="client@email.com"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="message" className="block text-sm font-medium text-gray-700">
+                  Message
+                </label>
+                <textarea
+                  required
+                  id="message"
+                  name="message"
+                  rows="5"
+                  className="mt-1 block w-full rounded-md border-gray-300 focus:border-primary-600 focus:ring-primary-600"
+                  placeholder="Tell me about your project, timeline, and goals..."
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="mt-5 inline-flex items-center justify-center rounded-md bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white shadow-soft hover:bg-primary-700"
+            >
+              Send message
+            </button>
+
+            <p className="mt-3 text-xs text-gray-500">
+              Prefer email? <a className="text-primary-700" href={`mailto:${email}`}>{email}</a>
+            </p>
+          </form>
+
+          <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-soft">
+            <h3 className="text-lg font-semibold text-gray-900">Connect</h3>
+            <p className="mt-2 text-gray-700">
+              Available for ongoing support and project‑based work.
+            </p>
+
+            <ul className="mt-4 space-y-3">
+              <li className="flex items-center gap-3">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-green-50 text-green-700">
+                  <SiUpwork />
+                </span>
+                <a
+                  className="font-medium text-primary-700 hover:text-primary-800"
+                  href={upworkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Upwork Profile
+                </a>
+              </li>
+              <li className="flex items-center gap-3">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-blue-700">
+                  <SiLinkedin />
+                </span>
+                <a
+                  className="font-medium text-primary-700 hover:text-primary-800"
+                  href={linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  LinkedIn
+                </a>
+              </li>
+              <li className="flex items-center gap-3">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-rose-50 text-rose-700">
+                  <MdEmail />
+                </span>
+                <a className="font-medium text-primary-700 hover:text-primary-800" href={`mailto:${email}`}>
+                  {email}
+                </a>
+              </li>
+              <li className="flex items-center gap-3">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+                  <MdPhone />
+                </span>
+                <a className="font-medium text-primary-700 hover:text-primary-800" href={`tel:${phone}`}>
+                  +251 92 188 9071
+                </a>
+              </li>
+              <li className="flex items-center gap-3">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gray-50 text-gray-700">
+                  <MdPlace />
+                </span>
+                <span className="text-gray-700">{location}</span>
+              </li>
+            </ul>
+
+            <div className="mt-6 rounded-lg bg-gray-50 p-4">
+              <p className="text-sm text-gray-700">
+                Languages: English (Professional) • Amharic (Native/Bilingual)
+              </p>
+              <p className="mt-1 flex items-center gap-2 text-sm text-gray-700">
+                <MdSchedule /> Typical response time: under 24 hours
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+EOF
+
+# src/components/Footer.jsx
+cat > "$ROOT/src/components/Footer.jsx" <<'EOF'
+import React from "react";
+
+export default function Footer() {
+  const year = new Date().getFullYear();
+  return (
+    <footer className="mt-10 border-t border-gray-100">
+      <div className="container-base py-8 flex flex-col items-center justify-between gap-3 sm:flex-row">
+        <p className="text-sm text-gray-600">
+          © {year} Yosef Birhanu. All rights reserved.
+        </p>
+        <a
+          href="#hero"
+          className="text-sm font-medium text-gray-700 hover:text-primary-700"
+        >
+          Back to top ↑
+        </a>
+      </div>
+    </footer>
+  );
+}
+EOF
+
+# public headshot
+if [[ -n "$IMG_SRC" && -f "$IMG_SRC" ]]; then
+  cp "$IMG_SRC" "$ROOT/public/yosef.jpg"
+  echo "✓ Headshot added: $IMG_SRC → $ROOT/public/yosef.jpg"
+else
+  echo "• No headshot path provided or file not found. You can later add your photo at: $ROOT/public/yosef.jpg"
+fi
+
+# zip it
+echo "Zipping to $ZIP ..."
+( cd "$(dirname "$ROOT")" && zip -rq "$ZIP" "$(basename "$ROOT")" )
+
+echo "Done!"
+echo "Generated: $ZIP"
+echo "Next:"
+echo "  1) Unzip: unzip $ZIP"
+echo "  2) cd $ROOT"
+echo "  3) npm install"
+echo "  4) npm run dev (open the URL shown)"
+EOF
